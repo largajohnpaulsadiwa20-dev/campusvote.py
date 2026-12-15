@@ -1,13 +1,8 @@
-github.com/alex-dev/my-awesome-project"""CampusVote - run:  pip install flask   then   python campusvote.py"""
+"""CampusVote - run:  pip install flask   then   python campusvote.py"""
 import base64, csv, hashlib, io, json, os, random, secrets, threading
 from datetime import datetime
 from flask import Flask, request, session, redirect, render_template_string, flash, Response, abort
 from werkzeug.security import generate_password_hash as hp, check_password_hash as ok
-
-import time
-os.environ["TZ"] = "Asia/Manila"  # server clocks are often UTC
-if hasattr(time, "tzset"):
-    time.tzset()
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
@@ -78,9 +73,7 @@ body{font:16px system-ui;max-width:640px;margin:auto;padding:16px;background:#e9
 h1{border-bottom:6px solid #f2c230}section{background:#fff;border-radius:6px;padding:14px;margin:14px 0}
 input,select,button{font:inherit;padding:9px;margin:3px 0;border-radius:6px;border:2px solid #c3c9e2}
 button{background:#4b2bbf;color:#fff;border:0}form.i{display:inline}img{width:40px;height:40px;border-radius:50%;vertical-align:middle}
-label{display:block;padding:8px 0}label input{width:22px;height:22px;vertical-align:middle}small{overflow-wrap:anywhere}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid div{background:#e9ecf7;border-radius:6px;padding:10px}big{display:block;font-size:2rem;font-weight:800}
-.bar{height:10px;background:#e9ecf7;border-radius:5px}.bar i{display:block;height:100%;background:#4b2bbf;border-radius:5px}</style>
+label{display:block;padding:8px 0}label input{width:22px;height:22px;vertical-align:middle}small{overflow-wrap:anywhere}</style>
 <h1>CampusVote</h1><a href=/lang>{{ 'English' if tl else 'Tagalog' }}</a>
 {% if me %} | <a href=/logout>{{ T('Log out','Mag-logout') }}</a>{% endif %}
 {% for m in get_flashed_messages() %}<p><b>{{m}}</b></p>{% endfor %}
@@ -106,13 +99,7 @@ label{display:block;padding:8px 0}label input{width:22px;height:22px;vertical-al
  <label><input type=radio name="p{{i}}" value="0" required> {{T('Abstain','Walang iboboto')}}</label></section>{% endfor %}
  <button onclick="return confirm('{{T('Submit final vote?','Isumite na ang boto?')}}')">{{T('Submit vote','Isumite ang boto')}}</button></form>{% endcall %}{% endif %}
 
-{% else %}{% set total=db.voters|length %}{% set done=db.voters.values()|selectattr('voted')|list|length %}{% set pct=(done*100/total)|round|int if total else 0 %}
-<section><h2>Dashboard</h2><div class=grid>
-<div><big>{{total}}</big>{{T('Registered','Rehistrado')}}</div><div><big>{{done}}</big>{{T('Voted','Nakaboto')}}</div>
-<div><big>{{total-done}}</big>{{T('Not yet','Hindi pa')}}</div><div><big>{{db.cands|length}}</big>{{T('Candidates','Kandidato')}}</div></div>
-<p>Status: <b>{{db.status|upper}}</b></p><p>Turnout: <b>{{pct}}%</b></p><div class=bar><i style="width:{{pct}}%"></i></div>
-{% for p,(rows,ab) in results.items() %}{% if rows and rows[0][1] %}<p>{{p}}: <b>{% for c,n in rows if n==rows[0][1] %}{{c.name}}{{', ' if not loop.last}}{% endfor %}</b>
-({{ T('tied','tabla') if rows|length>1 and rows[1][1]==rows[0][1] else T('leading','nangunguna') }}, {{rows[0][1]}})</p>{% endif %}{% endfor %}</section>
+{% else %}<section><h2>Turnout</h2>{{db.status|upper}}: {{db.voters.values()|selectattr('voted')|list|length}} / {{db.voters|length}}</section>
 {% if role=='main' %}<section><h2>{{T('Schedule and control','Iskedyul at kontrol')}}</h2>
  {% if db.status!='closed' %}{% call f('sched') %}Open <input type=datetime-local name=start value="{{db.start}}"><br>
  Close <input type=datetime-local name=end value="{{db.end}}"><button>Save</button></form>{% endcall %}
@@ -131,7 +118,7 @@ label{display:block;padding:8px 0}label input{width:22px;height:22px;vertical-al
  {% if db.status!='closed' %}{% call f('addvoter') %}<input name=id placeholder="Student ID" required> <input name=name placeholder="Full name" required>
  <input name=pw type=password placeholder=PIN required><button>{{T('Register','Irehistro')}}</button></form>{% endcall %}{% endif %}</section>
 <section><h2>{{T('Live results','Live na resulta')}}</h2>{% for p,(rows,ab) in results.items() %}<h3>{{p}}</h3>
- {% for c,n in rows %}<div>{% if c.photo %}<img src="{{c.photo}}">{% endif %} {{c.name}}: <b>{{n}}</b><div class=bar><i style="width:{{ n*100/db.ballots|length if db.ballots else 0 }}%"></i></div></div>{% endfor %}<small>Abstain: {{ab}}</small>{% endfor %}
+ {% for c,n in rows %}<div>{% if c.photo %}<img src="{{c.photo}}">{% endif %} {{c.name}}: <b>{{n}}</b></div>{% endfor %}<small>Abstain: {{ab}}</small>{% endfor %}
  <p><a href=/csv>Download CSV</a></p></section>
 <section><h2>Audit log</h2><p>{{'Log intact ✓' if intact else 'LOG WAS CHANGED!'}}</p>
  {% for at,e,h in db.log[-15:]|reverse %}<div><small>{{at}} {{e}} ({{h[:10]}})</small></div>{% endfor %}</section>
